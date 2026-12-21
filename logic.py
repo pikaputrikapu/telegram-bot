@@ -157,9 +157,6 @@ def do_buy(pet, item_id):
     if pet['coins'] < item['price']:
         return f"Не хватает монет! Нужно: {item['price']} монет, а у тебя: {pet['coins']} монет"
 
-    pet['coins'] -= item['price']
-
-
     inventory = pet['inventory']
     items = pet['items']
 
@@ -169,6 +166,7 @@ def do_buy(pet, item_id):
         return "Нельзя купить больше одного предмета"
 
     inventory[item_id] = inventory.get(item_id, 0) + 1
+    pet['coins'] -= item['price']
     pet['statistics']['purchases'] += 1
     save_pets()
     return f"Ты купил {item['name']}! монеты: {pet['coins']}"

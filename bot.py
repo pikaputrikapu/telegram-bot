@@ -5,7 +5,7 @@ from config import TOKEN
 from storage import load_pets
 from logic import (
     create_pet, find_pet, get_state, do_feed, do_sleep, do_buy, do_use, check_can_play,
-    apply_game_result, rename_pet, check_achievements
+    apply_game_result, rename_pet, check_achievements, is_valid_name
 )
 from settings import *
 
@@ -16,8 +16,16 @@ def build_inventory_text(pet):
     inventory = pet['inventory']
     if not inventory:
         return "У тебя нет предметов в инвентаре."
-    text = "Инвентарь:\n\n"
+    usable = {}
     for item_id, count in inventory.items():
+        if 'effects' in SHOP_ITEMS[item_id]:
+            usable[item_id] = count
+
+    if not usable:
+        return "У тебя нет используемых предметов в инвентаре."
+
+    text = "Инвентарь:\n\n"
+    for item_id, count in usable.items():
         item = SHOP_ITEMS[item_id]
         text += f"{item['name']} x{count} - {item['desc']}\n"
     return text
@@ -26,6 +34,8 @@ def get_inventory_keyboard(pet):
     Keyboard = types.InlineKeyboardMarkup()
     for item_id, count in pet['inventory'].items():
         item = SHOP_ITEMS[item_id]
+        if 'effects' not in item:
+            continue
         Keyboard.row(types.InlineKeyboardButton(
             f"Использовать {item['name']} x{count}",
             callback_data=CB_USE_PREFIX + item_id
@@ -297,7 +307,7 @@ def choose_name(message, animal):
         return
     name = message.text.strip()
 
-    if not MIN_NAME_LENGHT < len(name) <= MAX_NAME_LENGHT:
+    if not is_valid_name(name):
         bot.send_message(message.chat.id, f"Имя должно быть от {MIN_NAME_LENGHT} до {MAX_NAME_LENGHT} символов")
         bot.register_next_step_handler(message, choose_name, animal)
         return
@@ -457,7 +467,7 @@ def number_game_answer(message, correct_number, attempts):
     if text == '/start':
         start(message)
         return
-    if text is None or text.isdigit():
+    if text is not None and text.isdigit():
         number = int(text)
     else:
         bot.send_message(message.chat.id, "Выбери число с помощью клавиатуры.", reply_markup=get_number_keyboard())

@@ -53,7 +53,8 @@ SHOP_ITEMS = {
     "golden_bowl": {"name": "золотая миска", "price": 50, "passive_bonus": {"satiety_decay": 2}, "desc": "сытость уменьшается медленнее на 2", "min_level": 3, "food": False},
     "soft_bed": {"name": "тёплая кроватка", "price": 50, "passive_bonus": {"energy_decay": 2}, "desc": "энергия уменьшается медленнее на 2", "min_level": 3, "food": False},
     "plush_toy": {"name": "плюшевая игрушка", "price": 50, "passive_bonus": {"mood_decay": 2}, "desc": "настроение уменьшается медленнее на 2", "min_level": 3, "food": False},
-        "cookie": {"name": "печенье", "price": -1000, "effects": {"satiety": 25}, "desc": "+20 🍖", "food": True},
+    #значение price -1000 добавленно для тестов
+    "cookie": {"name": "печенье", "price": -1000, "effects": {"satiety": 25}, "desc": "+20 🍖", "food": True},
     "fish": {"name": "рыба", "price": 15, "effects": {"satiety": 30}, "desc": "+25 🍖", "food": True},
     "bone": {"name": "кость", "price": 5, "effects": {"satiety": -5, "mood": +5}, "desc": "+5 🍖", "food": True},
     "meat": {"name": "мясо", "price": 20, "effects": {"satiety": +40}, "desc": "+40 🍖", "food": True}
