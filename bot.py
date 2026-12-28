@@ -5,7 +5,7 @@ from config import TOKEN
 from storage import load_pets
 from logic import (
     create_pet, find_pet, get_state, do_feed, do_sleep, do_buy, do_use, check_can_play,
-    apply_game_result, rename_pet, check_achievements, is_valid_name, get_max_stat 
+    apply_game_result, rename_pet, check_achievements, is_valid_name, get_max_stat, clamp
 )
 from settings import *
 
@@ -51,18 +51,6 @@ def open_inentory(message):
                       build_inventory_text(pet),
                       reply_markup=get_inventory_keyboard(pet))
 
-def get_state(pet):
-    if pet['energy'] < LOW_STAT:
-        return "sleepy"
-    if pet['satiety'] < LOW_STAT:
-        return "hungry"
-    if pet['mood'] < LOW_STAT:
-        return "sad"
-    average = (pet['mood'] + pet['satiety'] + pet['energy']) / 3
-    if average >= HAPPY_STAT:
-        return "happy"
-    return "normal"
-
 def get_mood(pet):
     return STATE_TEXT[get_state(pet)]
 
@@ -76,8 +64,8 @@ def get_pet_image_path(pet):
         return path 
     return None
 
-def make_bar (value):
-    filled = value * BAR_LENGTH // MAX_STAT
+def make_bar (value, max_value):
+    filled = value * BAR_LENGTH // max_value
     empty = BAR_LENGTH - filled
     return FULL_BLOCK * filled + EMPTY_BLOCK * empty
 
@@ -125,9 +113,6 @@ def get_pet_inline_keyboard():
     )
     return keyboard
 
-def clamp(value):
-    return max(0, min(value, MAX_STAT))
-
 def get_food_shop_keyboard():
     keyboard = types.InlineKeyboardMarkup()
     for item_id, item in SHOP_ITEMS.items():
@@ -151,24 +136,25 @@ def get_items_shop_keyboard():
 def build_shop_text(pet):
     return (f"🛒 еда \n\n"
             f'💰 у тебя {pet["coins"]}'
-            f'\n сытость: {pet["satiety"]}/{MAX_STAT}\n'
-            f'\n Энергия: {pet["energy"]}/{MAX_STAT}\n'
-            f'\n Настроение: {pet["mood"]}/{MAX_STAT}\n'
+            f'\n сытость: {pet["satiety"]}/{get_max_stat(pet)}\n'
+            f'\n Энергия: {pet["energy"]}/{get_max_stat(pet)}\n'
+            f'\n Настроение: {pet["mood"]}/{get_max_stat(pet)}\n'
             )
 
     
 def build_pet_card(pet):
     emoji = characters[pet['character']]
+    max_stat = get_max_stat(pet)
     return(
         f"Вид: {pet['character']}\n"
         f"имя: {pet['name']}\n"
         f"Состояние: {get_state(pet)}\n"
         f"Сытость: {pet['satiety']}\n"
-        f"{make_bar(pet['satiety'])}\n"
+        f"{make_bar(pet['satiety'], max_stat)}\n"
         f"настроение: {pet['mood']}\n"
-        f"{make_bar(pet['mood'])}\n"
+        f"{make_bar(pet['mood'], max_stat)}\n"
         f"Энергия: {pet['energy']}\n" 
-        f"{make_bar(pet['energy'])}\n"
+        f"{make_bar(pet['energy'], max_stat)}\n"
         f"Монеты: {pet['coins']}\n"
         f"Обновлено: {time.strftime('%H:%M:%S')}"
     )

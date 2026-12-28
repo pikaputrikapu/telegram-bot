@@ -109,7 +109,7 @@ def do_feed(pet):
     pet['statistics']['feeds'] += 1
     check_achievements(pet)
     save_pets()
-    return f"ты покормил {pet['name']}! сытость: {pet['satiety']}/{[get_max_stat(pet)]}"
+    return f"ты покормил {pet['name']}! сытость: {pet['satiety']}/{get_max_stat(pet)}"
 
 def do_sleep(pet):
     if pet['energy'] >= get_max_stat(pet) :
