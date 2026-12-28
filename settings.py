@@ -100,3 +100,10 @@ DEFAULT_STATISRICS = {
     "wons_row": 0,
     "coins": 0
 }
+
+EVOLUTION_STEP = 5
+STAGE_STAT_BONUS = 10
+
+STAGE_NAMES = [
+    '1','2','3','4','5','6','7','8','9','10'
+]

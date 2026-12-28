@@ -5,7 +5,7 @@ from config import TOKEN
 from storage import load_pets
 from logic import (
     create_pet, find_pet, get_state, do_feed, do_sleep, do_buy, do_use, check_can_play,
-    apply_game_result, rename_pet, check_achievements, is_valid_name
+    apply_game_result, rename_pet, check_achievements, is_valid_name, get_max_stat 
 )
 from settings import *
 

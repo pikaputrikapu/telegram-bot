@@ -4,8 +4,8 @@ from storage import pets, save_pets
 
 
 
-def clamp(value):
-    return max(0, min(value, MAX_STAT))
+def clamp(value,max_value):
+    return max(0, min(value, max_value))
 
 def create_pet(user_id, animal, name):
     pet = {
@@ -103,36 +103,36 @@ def get_state(pet):
 # ----------------------
 
 def do_feed(pet):
-    if pet['satiety'] >= MAX_STAT:
+    if pet['satiety'] >= get_max_stat(pet) :
         return 'твой питомец уже сыт'
-    pet['satiety'] = min(pet['satiety'] + FEED_SATIETY_GAIN, MAX_STAT)
+    pet['satiety'] = min(pet['satiety'] + FEED_SATIETY_GAIN, get_max_stat(pet) )
     pet['statistics']['feeds'] += 1
     check_achievements(pet)
     save_pets()
-    return f"ты покормил {pet['name']}! сытость: {pet['satiety']}"
+    return f"ты покормил {pet['name']}! сытость: {pet['satiety']}/{[get_max_stat(pet)]}"
 
 def do_sleep(pet):
-    if pet['energy'] >= MAX_STAT:
+    if pet['energy'] >= get_max_stat(pet) :
         return f"{pet['name']} полон сил и пока не хочет спать!"
-    pet['energy'] = min(MAX_STAT,pet['energy'] + SLEEP_ENERGY_GAIN)
+    pet['energy'] = min(get_max_stat(pet) ,pet['energy'] + SLEEP_ENERGY_GAIN)
     pet['satiety'] = max(0, pet['satiety'] - SLEEP_SATIETY_COST)
     save_pets()
     return(
         f"{pet['name']} поспал и отдохнул!\n\n"
-        f"энергия: {pet['energy']}/{MAX_STAT}\n"
-        f"Сытость: {pet['satiety']}/{MAX_STAT}"
+        f"энергия: {pet['energy']}/{get_max_stat(pet) }\n"
+        f"Сытость: {pet['satiety']}/{get_max_stat(pet) }"
     )
 
 def apply_game_result(pet, won, draw, result_text):
     pet['energy'] = max(pet['energy'] - PLAY_ENERGY_COST, 0)
     pet['satiety'] = max(pet['satiety'] - PLAY_SATIETY_COST, 0)
     if won:
-        pet['mood'] = min(pet['mood'] + PLAY_MOOD_GAIN, MAX_STAT)
+        pet['mood'] = min(pet['mood'] + PLAY_MOOD_GAIN, get_max_stat(pet) )
         pet['coins'] += COINS_WIN
         pet['statistics']['wons'] += 1
         pet['xp'] += 10
     if draw:
-        pet['mood'] = min(pet['mood'] + PLAY_MOOD_GAIN//2, MAX_STAT )
+        pet['mood'] = min(pet['mood'] + PLAY_MOOD_GAIN//2, get_max_stat(pet) )
         pet['coins'] += COINS_DRAW
         pet['xp'] += 5
 
@@ -178,12 +178,12 @@ def do_use(pet, item_id):
     item = SHOP_ITEMS[item_id]
     checks = []
     for stat, value in item['effects'].items():
-        checks.append(value > 0 and pet[stat] < MAX_STAT)
+        checks.append(value > 0 and pet[stat] < get_max_stat(pet))
     if not any(checks):
         return f"{pet['name']} это сейчас не нужно"
     
     for stat, value in item['effects'].items():
-        pet[stat] = clamp(pet[stat] + value)
+        pet[stat] = clamp(pet[stat] + value, get_max_stat(pet))
     inventory[item_id] -= 1
     if inventory[item_id] == 0:
         del inventory[item_id]
@@ -199,10 +199,17 @@ def check_can_play(pet):
     if pet['energy'] < PLAY_ENERGY_COST:
         return'Твой питомец слишком устал, чтобы играть'
 
-    if pet['mood'] >= MAX_STAT:
+    if pet['mood'] >= get_max_stat(pet):
         return'Твой питомец уже счастлив!'
 
     return None
+
+def get_stage(pet):
+    return min(pet['level'] // EVOLUTION_STEP, len(STAGE_NAMES) - 1)
+
+def get_max_stat(pet):
+    return MAX_STAT + (get_stage(pet) * STAGE_STAT_BONUS)
+        
 
 def  is_valid_name(name):
     return MIN_NAME_LENGHT <= len(name) <= MAX_NAME_LENGHT
